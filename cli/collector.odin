@@ -565,9 +565,9 @@ unquote_odin_string :: proc(lit: string) -> (string, bool) {
 		if strings.index_byte(lit[1 : len(lit)-1], '\\') == -1 {
 			return lit[1 : len(lit)-1], true
 		}
-		res, allocated, ok := strconv.unquote_string(lit, context.temp_allocator)
+		res, allocated, err := strconv.unquote_string(lit, context.temp_allocator)
 		_ = allocated
-		return res, ok
+		return res, err == nil
 	}
 	return "", false
 }

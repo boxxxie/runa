@@ -997,3 +997,23 @@ shadow_return :: proc() -> (PKG_PATH: string) {
 		testing.expect(t, strings.contains(code_leading_close, `"}} hello %} "`), code_leading_close)
 	}
 }
+
+@(test)
+test_unquote_odin_string :: proc(t: ^testing.T) {
+	defer free_all(context.temp_allocator)
+
+	s1, ok1 := unquote_odin_string(`"hello\n\"world\""`)
+	testing.expect(t, ok1)
+	testing.expect_value(t, s1, "hello\n\"world\"")
+
+	s2, ok2 := unquote_odin_string(`"plain.html"`)
+	testing.expect(t, ok2)
+	testing.expect_value(t, s2, "plain.html")
+
+	_, ok3 := unquote_odin_string(`"bad\qescape"`)
+	testing.expect(t, !ok3)
+
+	s4, ok4 := unquote_odin_string("`raw\\n`")
+	testing.expect(t, ok4)
+	testing.expect_value(t, s4, `raw\n`)
+}
